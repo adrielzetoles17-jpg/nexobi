@@ -58,3 +58,21 @@ a.text-btn,a.panel-link,a.quick-item{text-decoration:none}
 .rule-controls select{border:1px solid #e6e6ee;border-radius:9px;padding:9px 10px;font:12px 'DM Sans',sans-serif;color:var(--ink);background:#fff;outline:none}
 .rule-controls .checkbox-row{display:flex;align-items:center;gap:7px;font-size:12px;color:#55596c}
 @media(max-width:700px){.rule-controls{justify-content:flex-start}}
+
+/* Importação de contatos */
+.side-stack{display:grid;gap:17px;align-content:start}
+.import-help{background:#f8f8fc;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.import-help p{margin:0;font-size:11px;color:#777b8d;line-height:1.6}
+.import-actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.import-file-btn{cursor:pointer}
+.import-preview{margin-top:16px;border-top:1px solid #f1f1f5;padding-top:15px;display:grid;gap:12px}
+.import-preview>strong{font-size:12px}
+.import-summary{margin:0;padding-left:17px;display:grid;gap:5px;font-size:12px;color:#55596c}
+.import-list{border:1px solid var(--line);border-radius:10px;padding:6px 13px}
+.import-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #f4f4f8;font-size:12px}
+.import-row:first-child{border-top:0}
+.import-row small{color:var(--muted)}
+.import-rejected{font-size:11px;color:#9c3d3d}
+.import-rejected summary{cursor:pointer;font-weight:600}
+.import-rejected ul{margin:9px 0 0;padding-left:17px;display:grid;gap:4px}
+.import-report{margin-top:16px}
