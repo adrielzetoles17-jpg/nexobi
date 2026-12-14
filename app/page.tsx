@@ -1,6 +1,10 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { createClient, type Session } from "@supabase/supabase-js";
 import {
-  Activity, ArrowUpRight, Bot, CheckCheck, ChevronDown, CircleHelp,
-  Clock3, Inbox, MessageCircle, MoreHorizontal, Plus, Search, Send,
+  Activity, ArrowUpRight, Bot, ChevronDown, CircleHelp,
+  Clock3, Inbox, LogOut, MessageCircle, MoreHorizontal, Plus, Search,
   ShieldCheck, Sparkles, Users, WandSparkles, Zap
 } from "lucide-react";
 
@@ -10,7 +14,7 @@ const activities = [
   { initials: "JP", name: "João Pedro", message: "Obrigado pela ajuda, meu amigo.", time: "Há 32 min", status: "Organizada", tone: "green" },
 ];
 
-export default function Home() {
+function Dashboard({ onSignOut }: { onSignOut: () => void }) {
   return (
     <main className="shell">
       <aside className="sidebar">
@@ -33,7 +37,7 @@ export default function Home() {
       </aside>
 
       <section className="main-area">
-        <header className="topbar"><div className="breadcrumb">Workspace <span>/</span> <strong>Visão geral</strong></div><div className="top-actions"><button className="icon-btn"><Search size={18}/></button><button className="help-btn"><CircleHelp size={17}/> Ajuda</button><div className="mini-avatar">AZ</div></div></header>
+        <header className="topbar"><div className="breadcrumb">Workspace <span>/</span> <strong>Visão geral</strong></div><div className="top-actions"><button className="icon-btn"><Search size={18}/></button><button className="help-btn"><CircleHelp size={17}/> Ajuda</button><button className="help-btn" onClick={onSignOut}><LogOut size={15}/> Sair</button><div className="mini-avatar">AZ</div></div></header>
         <div className="content">
           <div className="welcome-row"><div><div className="eyebrow"><span className="live-dot"/> AMBIENTE DE DESENVOLVIMENTO</div><h1>Bom te ver, Adriel.</h1><p className="subtitle">Seu centro de comunicação inteligente começa aqui.</p></div><button className="primary-btn"><Plus size={17}/> Nova conversa</button></div>
           <div className="notice"><div className="notice-icon"><ShieldCheck size={19}/></div><div><strong>Modo seguro ativado</strong><p>O NexoBI está em modo de demonstração. Nenhuma mensagem real será enviada.</p></div><span className="notice-pill">Somente rascunhos</span></div>
@@ -56,6 +60,82 @@ export default function Home() {
           </div>
           <footer><span> NexoBI · Versão inicial 0.1.0</span><span><span className="footer-dot"/> Ambiente demonstrativo · Dados fictícios</span></footer>
         </div>
+      </section>
+    </main>
+  );
+}
+
+export default function Home() {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const supabase = useMemo(() => {
+    if (!supabaseUrl || !supabaseAnonKey) return null;
+    return createClient(supabaseUrl, supabaseAnonKey);
+  }, [supabaseUrl, supabaseAnonKey]);
+  const [session, setSession] = useState<Session | null>(null);
+  const [ready, setReady] = useState(false);
+  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!supabase) { setReady(true); return; }
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session);
+      setReady(true);
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession);
+      setReady(true);
+    });
+    return () => listener.subscription.unsubscribe();
+  }, [supabase]);
+
+  async function submitAuth(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase) return;
+    setBusy(true);
+    setMessage("");
+    const result = mode === "login"
+      ? await supabase.auth.signInWithPassword({ email, password })
+      : await supabase.auth.signUp({ email, password });
+    setBusy(false);
+    if (result.error) {
+      setMessage(result.error.message);
+      return;
+    }
+    if (mode === "signup" && !result.data.session) {
+      setMessage("Conta criada. Confirme seu e-mail para concluir o acesso. Seu espaço NexoBI será criado automaticamente.");
+    } else {
+      setMessage("Acesso autorizado.");
+    }
+  }
+
+  if (!supabase) {
+    return <main className="auth-screen"><section className="auth-card"><div className="brand"><div className="brand-mark"><Sparkles size={19}/></div><span>Nexo<span className="brand-light">BI</span></span></div><h1>Configuração necessária</h1><p>Adicione NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_ANON_KEY nas variáveis de ambiente da hospedagem para habilitar o acesso.</p><p className="auth-help">Use o arquivo .env.example como referência. Nunca coloque a chave service_role no navegador.</p></section></main>;
+  }
+  if (!ready) return <main className="auth-screen"><div className="auth-card">Carregando seu espaço seguro…</div></main>;
+  if (session) return <Dashboard onSignOut={() => supabase.auth.signOut()} />;
+
+  return (
+    <main className="auth-screen">
+      <section className="auth-card">
+        <div className="brand auth-brand"><div className="brand-mark"><Sparkles size={19}/></div><span>Nexo<span className="brand-light">BI</span></span></div>
+        <div className="auth-eyebrow">SEU ESPAÇO DE COMUNICAÇÃO</div>
+        <h1>{mode === "login" ? "Que bom ter você de volta." : "Crie seu espaço NexoBI."}</h1>
+        <p>{mode === "login" ? "Entre para acessar seu assistente pessoal." : "Sua conta terá um espaço privado criado automaticamente."}</p>
+        <form onSubmit={submitAuth} className="auth-form">
+          <label>E-mail<input type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="voce@exemplo.com"/></label>
+          <label>Senha<input type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={8} required value={password} onChange={e => setPassword(e.target.value)} placeholder="Mínimo de 8 caracteres"/></label>
+          <button className="primary-btn auth-submit" disabled={busy}>{busy ? "Aguarde…" : mode === "login" ? "Entrar" : "Criar minha conta"}</button>
+        </form>
+        {message && <div className="auth-message" role="status">{message}</div>}
+        <button className="auth-switch" onClick={() => { setMode(mode === "login" ? "signup" : "login"); setMessage(""); }}>
+          {mode === "login" ? "Ainda não tem conta? Criar cadastro" : "Já tem conta? Entrar"}
+        </button>
+        <div className="auth-security"><ShieldCheck size={15}/> Acesso protegido pelo Supabase Auth</div>
       </section>
     </main>
   );
