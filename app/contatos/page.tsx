@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Plus, Star, Users } from "lucide-react";
 import { SessionGate, type ReadyContext } from "@/components/SessionGate";
+import { ImportContacts } from "@/components/ImportContacts";
 import {
   CHANNEL_LABELS,
   formatDateTime,
@@ -117,6 +118,7 @@ function Contacts({ supabase, workspaceContext }: ReadyContext) {
           )}
         </section>
 
+        <div className="side-stack">
         <section className="panel">
           <div className="panel-heading">
             <div><h3>Novo contato</h3><p>Preencha os dados básicos.</p></div>
@@ -173,6 +175,16 @@ function Contacts({ supabase, workspaceContext }: ReadyContext) {
             </button>
           </form>
         </section>
+
+        <ImportContacts
+          supabase={supabase}
+          workspaceContext={workspaceContext}
+          existingPhones={(contacts ?? [])
+            .map((c) => c.external_id)
+            .filter((v): v is string => Boolean(v))}
+          onImported={load}
+        />
+        </div>
       </div>
     </>
   );
