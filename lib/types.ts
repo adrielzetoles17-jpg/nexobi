@@ -88,3 +88,94 @@ export function formatDateTime(value: string | null): string {
     minute: "2-digit",
   }).format(date);
 }
+
+export type DraftStatus = "draft" | "approved" | "rejected" | "sent" | "archived";
+export type ApprovalDecision = "pending" | "approved" | "rejected";
+export type Formality = "casual" | "balanced" | "formal";
+export type PreferredLength = "short" | "balanced" | "detailed";
+export type RuleMode = "draft_only" | "approval_required" | "limited_automation";
+
+export interface ReplyDraft {
+  id: string;
+  workspace_id: string;
+  conversation_id: string;
+  source_context: string | null;
+  suggested_text: string;
+  status: DraftStatus;
+  model_label: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+/** Rascunho com a conversa e o contato associados (select com join). */
+export interface ReplyDraftWithConversation extends ReplyDraft {
+  conversation: {
+    id: string;
+    channel: Channel;
+    contact: { display_name: string; is_vip: boolean } | null;
+  } | null;
+}
+
+export interface StyleProfile {
+  id: string;
+  workspace_id: string;
+  profile_name: string;
+  tone: string;
+  formality: Formality;
+  preferred_length: PreferredLength;
+  preferred_phrases: string[];
+  avoided_phrases: string[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface StyleExample {
+  id: string;
+  workspace_id: string;
+  title: string;
+  sample_text: string;
+  consent_confirmed: boolean;
+  created_at: string;
+}
+
+export interface ContactRule {
+  id: string;
+  workspace_id: string;
+  contact_id: string;
+  mode: RuleMode;
+  require_approval: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export const DRAFT_STATUS_LABELS: Record<DraftStatus, string> = {
+  draft: "Aguardando revisão",
+  approved: "Aprovado",
+  rejected: "Rejeitado",
+  sent: "Enviado",
+  archived: "Arquivado",
+};
+
+export const FORMALITY_LABELS: Record<Formality, string> = {
+  casual: "Casual",
+  balanced: "Equilibrado",
+  formal: "Formal",
+};
+
+export const PREFERRED_LENGTH_LABELS: Record<PreferredLength, string> = {
+  short: "Curta",
+  balanced: "Equilibrada",
+  detailed: "Detalhada",
+};
+
+export const RULE_MODE_LABELS: Record<RuleMode, string> = {
+  draft_only: "Somente rascunho",
+  approval_required: "Aprovação obrigatória",
+  limited_automation: "Automação limitada",
+};
+
+export const RULE_MODE_DESCRIPTIONS: Record<RuleMode, string> = {
+  draft_only: "A IA só sugere rascunhos; nada é enviado sem você agir.",
+  approval_required: "Toda resposta precisa da sua aprovação antes do envio.",
+  limited_automation: "Respostas simples podem ser enviadas automaticamente (requer canal conectado).",
+};

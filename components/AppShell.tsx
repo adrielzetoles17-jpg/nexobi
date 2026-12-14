@@ -18,11 +18,10 @@ interface AppShellProps {
   children: ReactNode;
 }
 
-const SOON_ITEMS = [
-  { label: "Aprovações", icon: Inbox },
-  { label: "Meu estilo", icon: WandSparkles },
-  { label: "Regras e automações", icon: Zap },
-  { label: "Segurança", icon: ShieldCheck },
+const INTELLIGENCE_ITEMS = [
+  { label: "Aprovações", icon: Inbox, href: "/aprovacoes" },
+  { label: "Meu estilo", icon: WandSparkles, href: "/estilo" },
+  { label: "Regras e automações", icon: Zap, href: "/regras" },
 ];
 
 export function AppShell({ workspace, role, userEmail, title, onSignOut, children }: AppShellProps) {
@@ -44,11 +43,18 @@ export function AppShell({ workspace, role, userEmail, title, onSignOut, childre
         </nav>
         <div className="nav-label second">INTELIGÊNCIA</div>
         <nav>
-          {SOON_ITEMS.map(({ label, icon: Icon }) => (
-            <span key={label} className="nav-item disabled" aria-disabled="true">
-              <Icon size={18} /> {label} <span className="soon-badge">em breve</span>
-            </span>
+          {INTELLIGENCE_ITEMS.map(({ label, icon: Icon, href }) => (
+            <Link
+              key={href}
+              href={href}
+              className={`nav-item${pathname === href ? " active" : ""}`}
+            >
+              <Icon size={18} /> {label}
+            </Link>
           ))}
+          <span className="nav-item disabled" aria-disabled="true">
+            <ShieldCheck size={18} /> Segurança <span className="soon-badge">em breve</span>
+          </span>
         </nav>
         <div className="sidebar-bottom">
           <div className="profile">
