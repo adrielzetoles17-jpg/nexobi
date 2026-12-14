@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, MessageCircle, Star } from "lucide-react";
+import { ArrowUpRight, MessageCircle, Star, WandSparkles } from "lucide-react";
 import { SessionGate, type ReadyContext } from "@/components/SessionGate";
 import {
   CHANNEL_LABELS,
@@ -13,13 +13,15 @@ import {
   type Message,
 } from "@/lib/types";
 
-function Conversations({ supabase, workspaceContext }: ReadyContext) {
+function Conversations({ supabase, session, workspaceContext }: ReadyContext) {
   const workspaceId = workspaceContext.workspace.id;
   const [conversations, setConversations] = useState<ConversationWithContact[] | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[] | null>(null);
   const [error, setError] = useState("");
   const [messagesError, setMessagesError] = useState("");
+  const [draftState, setDraftState] = useState<"idle" | "generating" | "done">("idle");
+  const [draftError, setDraftError] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -53,6 +55,8 @@ function Conversations({ supabase, workspaceContext }: ReadyContext) {
     let cancelled = false;
     setMessages(null);
     setMessagesError("");
+    setDraftState("idle");
+    setDraftError("");
     async function loadMessages() {
       const { data, error: loadError } = await supabase
         .from("messages")
@@ -75,13 +79,45 @@ function Conversations({ supabase, workspaceContext }: ReadyContext) {
 
   const selected = conversations?.find((c) => c.id === selectedId) ?? null;
 
+  async function generateDraft() {
+    if (!selectedId) return;
+    setDraftState("generating");
+    setDraftError("");
+    try {
+      const response = await fetch("/api/drafts", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({ conversation_id: selectedId }),
+      });
+      const payload = (await response.json().catch(() => null)) as
+        | { error?: { code?: string; message?: string } }
+        | null;
+      if (!response.ok) {
+        setDraftState("idle");
+        setDraftError(
+          payload?.error?.code === "ai_not_configured"
+            ? "IA não configurada ainda: falta a chave do provedor de IA no servidor. Assim que ela for cadastrada, este botão passa a gerar rascunhos."
+            : payload?.error?.message ?? "Não foi possível gerar o rascunho agora.",
+        );
+        return;
+      }
+      setDraftState("done");
+    } catch {
+      setDraftState("idle");
+      setDraftError("Não foi possível falar com o servidor para gerar o rascunho.");
+    }
+  }
+
   return (
     <>
       <div className="welcome-row">
         <div>
           <div className="eyebrow"><span className="live-dot" /> CONVERSAS</div>
           <h1>Suas conversas</h1>
-          <p className="subtitle">Histórico registrado neste workspace, somente leitura por enquanto.</p>
+          <p className="subtitle">Histórico registrado neste workspace. Gere um rascunho com IA e aprove antes de qualquer envio.</p>
         </div>
       </div>
 
@@ -146,7 +182,30 @@ function Conversations({ supabase, workspaceContext }: ReadyContext) {
                     : "Selecione uma conversa"}
                 </p>
               </div>
+              <button
+                className="primary-btn"
+                disabled={!selectedId || draftState === "generating"}
+                onClick={() => void generateDraft()}
+              >
+                <WandSparkles size={15} />
+                {draftState === "generating" ? "Gerando…" : "Gerar rascunho"}
+              </button>
             </div>
+            {draftError && (
+              <div className="error-box" role="alert">{draftError}</div>
+            )}
+            {draftState === "done" && (
+              <div className="notice">
+                <div>
+                  <strong>Rascunho gerado e aguardando a sua revisão.</strong>
+                  <p>
+                    <Link href="/aprovacoes" className="text-btn">
+                      Revisar em Aprovações <ArrowUpRight size={15} />
+                    </Link>
+                  </p>
+                </div>
+              </div>
+            )}
             {messagesError && (
               <div className="error-box" role="alert">Erro ao carregar mensagens: {messagesError}</div>
             )}
