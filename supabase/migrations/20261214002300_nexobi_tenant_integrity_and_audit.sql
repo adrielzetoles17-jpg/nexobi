@@ -1,0 +1,17 @@
+alter table public.contacts add constraint contacts_workspace_id_id_key unique(workspace_id,id);
+alter table public.conversations add constraint conversations_workspace_id_id_key unique(workspace_id,id);
+alter table public.reply_drafts add constraint reply_drafts_workspace_id_id_key unique(workspace_id,id);
+alter table public.conversations drop constraint conversations_contact_id_fkey;
+alter table public.conversations add constraint conversations_contact_workspace_fkey foreign key(workspace_id,contact_id) references public.contacts(workspace_id,id) on delete cascade;
+alter table public.messages drop constraint messages_conversation_id_fkey;
+alter table public.messages add constraint messages_conversation_workspace_fkey foreign key(workspace_id,conversation_id) references public.conversations(workspace_id,id) on delete cascade;
+alter table public.contact_rules drop constraint contact_rules_contact_id_fkey;
+alter table public.contact_rules add constraint contact_rules_contact_workspace_fkey foreign key(workspace_id,contact_id) references public.contacts(workspace_id,id) on delete cascade;
+alter table public.reply_drafts drop constraint reply_drafts_conversation_id_fkey;
+alter table public.reply_drafts add constraint reply_drafts_conversation_workspace_fkey foreign key(workspace_id,conversation_id) references public.conversations(workspace_id,id) on delete cascade;
+alter table public.approvals drop constraint approvals_draft_id_fkey;
+alter table public.approvals add constraint approvals_draft_workspace_fkey foreign key(workspace_id,draft_id) references public.reply_drafts(workspace_id,id) on delete cascade;
+create policy workspaces_member_select on public.workspaces for select to authenticated using(private.nexobi_can_access_workspace(id));
+drop policy audit_events_workspace_access on public.audit_events;
+create policy audit_events_select on public.audit_events for select to authenticated using(private.nexobi_can_access_workspace(workspace_id));
+create policy audit_events_insert on public.audit_events for insert to authenticated with check(private.nexobi_can_access_workspace(workspace_id) and (actor_id is null or actor_id=auth.uid()));

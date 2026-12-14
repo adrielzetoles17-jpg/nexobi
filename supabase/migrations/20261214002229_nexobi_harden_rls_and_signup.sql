@@ -1,0 +1,18 @@
+create schema if not exists private;
+create or replace function private.nexobi_can_access_workspace(p_workspace_id uuid) returns boolean language sql stable security definer set search_path='' as $$ select exists(select 1 from public.workspaces w where w.id=p_workspace_id and w.owner_id=auth.uid()) or exists(select 1 from public.workspace_members wm where wm.workspace_id=p_workspace_id and wm.user_id=auth.uid()); $$;
+revoke all on function private.nexobi_can_access_workspace(uuid) from public,anon;
+grant usage on schema private to authenticated;
+grant execute on function private.nexobi_can_access_workspace(uuid) to authenticated;
+drop policy workspace_members_access on public.workspace_members;
+create policy workspace_members_access on public.workspace_members for select to authenticated using(private.nexobi_can_access_workspace(workspace_id));
+do $$ declare t text; begin foreach t in array array['contacts','conversations','messages','style_profiles','style_examples','contact_rules','reply_drafts','approvals','channel_integrations','audit_events'] loop execute format('drop policy %I on public.%I',t||'_workspace_access',t); execute format('create policy %I on public.%I for all to authenticated using(private.nexobi_can_access_workspace(workspace_id)) with check(private.nexobi_can_access_workspace(workspace_id))',t||'_workspace_access',t); end loop; end $$;
+drop function public.nexobi_can_access_workspace(uuid);
+create or replace function public.get_my_empresa_id() returns uuid language sql stable security invoker set search_path='public' as $$ select empresa_id from public.usuarios where auth_user_id=auth.uid() limit 1; $$;
+revoke execute on function public.get_my_empresa_id() from anon;
+revoke execute on function public.rls_auto_enable() from public,anon,authenticated;
+create or replace function private.handle_new_nexobi_user() returns trigger language plpgsql security definer set search_path='' as $$ declare new_workspace_id uuid; begin insert into public.workspaces(owner_id,name) values(new.id,'Meu espaço') returning id into new_workspace_id; insert into public.style_profiles(workspace_id,profile_name) values(new_workspace_id,'Meu estilo'); return new; end; $$;
+revoke all on function private.handle_new_nexobi_user() from public,anon,authenticated;
+drop trigger if exists on_auth_user_created_nexobi on auth.users;
+create trigger on_auth_user_created_nexobi after insert on auth.users for each row execute function private.handle_new_nexobi_user();
+revoke all on public.workspaces,public.workspace_members,public.contacts,public.conversations,public.messages,public.style_profiles,public.style_examples,public.contact_rules,public.reply_drafts,public.approvals,public.channel_integrations,public.audit_events from anon;
+grant select,insert,update,delete on public.workspaces,public.workspace_members,public.contacts,public.conversations,public.messages,public.style_profiles,public.style_examples,public.contact_rules,public.reply_drafts,public.approvals,public.channel_integrations,public.audit_events to authenticated;

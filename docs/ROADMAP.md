@@ -1,37 +1,40 @@
 # Plano de execução — NexoBI
 
 ## Etapa 0 — segurança e alinhamento
-- [x] Confirmar repositório e branch principal.
+- [x] Confirmar repositório, branch e visibilidade.
 - [x] Confirmar projeto Supabase ativo.
-- [x] Inventariar tabelas existentes sem alterar dados.
-- [x] Registrar o risco de repositório público.
-- [ ] Alterar repositório para privado.
-- [ ] Auditar policies RLS e permissões.
+- [x] Inventariar tabelas antigas sem alterar dados.
+- [x] Auditar policies, permissões e funções.
+- [x] Corrigir permissões de funções antigas e limitar função auxiliar à schema privada.
+- [ ] Tornar o repositório privado (ação administrativa ainda não disponível pela conexão).
 
 ## Etapa 1 — fundação funcional
-- [ ] Criar aplicação Next.js + TypeScript.
-- [ ] Criar layout responsivo e navegação.
-- [ ] Implementar autenticação Supabase.
-- [ ] Criar isolamento por workspace.
-- [ ] Criar migrations novas e testes RLS.
-- [ ] Criar painel com dados demonstrativos identificados.
+- [x] Criar aplicação Next.js + TypeScript e layout responsivo inicial.
+- [x] Implementar tela de login/cadastro com Supabase Auth.
+- [x] Criar workspace e perfil de estilo automaticamente no cadastro.
+- [x] Criar tabelas do domínio de conversas, rascunhos, aprovações e auditoria.
+- [x] Habilitar RLS e políticas por workspace.
+- [x] Impedir relacionamentos entre workspaces diferentes por chaves estrangeiras compostas.
+- [x] Tornar a trilha de auditoria somente leitura e inserção pelo cliente.
+- [ ] Executar build e testes de ponta a ponta.
+- [ ] Criar painel com dados reais (o painel atual ainda exibe dados demonstrativos).
 
 ## Etapa 2 — inteligência de escrita
-- [ ] Perfil de estilo editável.
-- [ ] Exemplos de escrita adicionados voluntariamente.
+- [ ] Tela para editar perfil de estilo.
+- [ ] Cadastro e exclusão de exemplos autorizados.
 - [ ] Gerador de rascunhos com contexto selecionado.
 - [ ] Avaliação e edição das sugestões.
-- [ ] Histórico e auditoria.
+- [ ] Histórico e auditoria visíveis.
 
 ## Etapa 3 — operação assistida
-- [ ] Contatos e políticas individuais.
+- [ ] CRUD de contatos e conversas.
 - [ ] Fila de aprovação.
 - [ ] Pausa global e assumir conversa.
-- [ ] Testes de segurança e cenários de falha.
+- [ ] Testes de isolamento multiusuário e cenários de falha.
 
 ## Etapa 4 — integrações
 - [ ] Definir integração oficial elegível do WhatsApp Business.
-- [ ] Configurar webhooks e segredos.
+- [ ] Configurar webhooks e segredos no ambiente de servidor.
 - [ ] Testar em ambiente de desenvolvimento.
 - [ ] Ativar envio somente após aprovação explícita e testes.
 
