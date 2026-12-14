@@ -16,7 +16,8 @@
 - [x] Habilitar RLS e políticas por workspace.
 - [x] Impedir relacionamentos entre workspaces diferentes por chaves estrangeiras compostas.
 - [x] Tornar a trilha de auditoria somente leitura e inserção pelo cliente.
-- [ ] Executar build e testes de ponta a ponta.
+- [x] Executar typecheck e build no GitHub Actions (CI passou em 14/12/2026).
+- [ ] Executar testes de ponta a ponta.
 - [ ] Criar painel com dados reais (o painel atual ainda exibe dados demonstrativos).
 
 ## Etapa 2 — inteligência de escrita

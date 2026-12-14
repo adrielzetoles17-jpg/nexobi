@@ -27,7 +27,7 @@ Verificação em 13/12/2026.
 ## Pendências
 1. Tornar o repositório privado nas configurações do GitHub.
 2. Configurar as variáveis públicas NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_ANON_KEY no ambiente de hospedagem.
-3. Executar build e testes de ponta a ponta; o ambiente desta sessão não conseguiu acessar github.com para clonar e rodar o projeto.
+3. Build de produção e TypeScript validados com sucesso pelo GitHub Actions em 14/12/2026; testes de ponta a ponta ainda pendentes.
 4. Escolher hospedagem e validar custos.
 5. Configurar integrações oficiais somente após o modo rascunho estar testado.
 
