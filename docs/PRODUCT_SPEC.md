@@ -1,47 +1,30 @@
-# Especificação do produto — NexoBI
+# NexoBI — especificação do produto
 
 ## Visão
-O NexoBI é um assistente pessoal de comunicação que acompanha conversas, compreende contexto autorizado e prepara respostas naturais. A automação deve ser gradual, controlável e auditável.
+Assistente pessoal de comunicação com IA que aprende preferências de escrita a partir de exemplos autorizados, entende contexto e prepara respostas naturais, mantendo o usuário no controle.
 
-## Usuário inicial
-Uma pessoa usando o sistema para administrar conversas do WhatsApp Business. A arquitetura será preparada para múltiplos workspaces, mas o MVP será validado primeiro em uso pessoal.
+## Princípios
+- Começar em modo rascunho; nenhuma mensagem é enviada automaticamente no MVP.
+- VIPs, assuntos sensíveis, baixa confiança, pedidos financeiros, saúde, jurídico, conflitos e compromissos exigem aprovação humana.
+- Botão global de pausa e opção de assumir a conversa.
+- Usar integrações oficiais; não automatizar WhatsApp pessoal por métodos não oficiais.
+- Isolar dados por usuário/organização e manter segredos fora do código.
+- Permitir revisar e apagar exemplos de estilo e histórico.
 
-## Funcionalidades do MVP
-1. Caixa de entrada com conversas, mensagens e estado do atendimento.
-2. Cadastro de contatos e contexto mínimo necessário.
-3. Regras por contato: manual, sugerir, exigir aprovação ou automação limitada.
-4. Geração de rascunhos com contexto autorizado e estilo aprovado.
-5. Aprovação: editar, aprovar ou rejeitar respostas pendentes.
-6. Controle humano: pausar globalmente ou por conversa e assumir atendimento.
-7. Encaminhamento de assuntos urgentes, delicados, ambíguos ou fora das regras.
-8. Auditoria de decisões, aprovações, alterações e envios.
-
-## Política de decisão inicial
-- Contatos novos: somente sugerir respostas.
-- Contatos VIP: sempre exigir aprovação.
-- Assuntos sensíveis, conflitos, saúde, dinheiro, jurídico, segurança ou urgência: não enviar automaticamente.
-- Baixa confiança ou contexto insuficiente: manter como rascunho e pedir orientação.
-- Regra ausente: não presumir autorização para enviar.
-- Pausa global ou da conversa: bloquear envios automáticos.
+## MVP
+1. Autenticação e espaço de trabalho.
+2. Painel responsivo: visão geral, contatos, conversas e aprovações.
+3. Perfil de estilo editável e exemplos de escrita adicionados voluntariamente.
+4. Gerador de respostas em modo rascunho, com contexto selecionado.
+5. Regras por contato: rascunho, aprovação obrigatória ou automação limitada (fase posterior).
+6. Auditoria, pausa global e histórico.
+7. Integração WhatsApp Business oficial somente após credenciais e testes.
 
 ## Fora do MVP
-WhatsApp pessoal por meios não oficiais, envio em massa, Instagram, Gmail/Outlook, cadastro público, planos e pagamentos.
+WhatsApp pessoal automatizado, envio autônomo irrestrito, pagamentos SaaS, Gmail/Outlook e treinamento de modelo próprio.
 
-## Critérios de aceite
-- Nenhuma mensagem é enviada sem regra explícita.
-- VIPs e assuntos sensíveis exigem aprovação.
-- O usuário pode pausar e assumir conversas.
-- Falhas não geram envios duplicados.
-- Dados de workspaces ficam isolados.
-- Segredos nunca são versionados no Git.
+## Arquitetura a validar
+Next.js + TypeScript; backend server-side; Supabase PostgreSQL/Auth com RLS testada; GitHub para código; hospedagem escolhida após validar compatibilidade e custos; provedor de IA intercambiável. Chaves nunca ficam no navegador.
 
-## Etapas
-1. Fundamentos e autenticação.
-2. Banco, isolamento e auditoria.
-3. Painel de contatos e conversas.
-4. Motor de regras e aprovações.
-5. Rascunhos com IA.
-6. Integração oficial WhatsApp Business em ambiente de testes.
-7. Testes, observabilidade e implantação.
-
-Começar em modo de sugestão; ativar automação somente após testes e autorização explícita.
+## Estado atual conhecido
+O Supabase NexoBI está ativo. Seu schema public contém tabelas antigas de gestão comercial (empresas, unidades, usuarios, clientes, categorias e produtos), todas vazias e com RLS habilitada. Elas não representam o domínio de conversas. Preservar essas tabelas; auditar policies antes de novas migrations.
